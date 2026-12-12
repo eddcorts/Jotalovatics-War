@@ -1,16 +1,17 @@
 use crate::{HALF_WINDOW_HEIGHT, WINDOW_HEIGHT, WINDOW_WIDTH};
+use avian2d::prelude::*;
 use bevy::prelude::*;
 use bevy_asset_loader::asset_collection::AssetCollectionApp;
 use bevy_asset_loader::prelude::*;
-use bevy_rapier2d::prelude::*;
 
 pub const FLOOR_HEIGHT: f32 = 50.0;
 pub struct SceneryPlugin;
 
 impl Plugin for SceneryPlugin {
     fn build(&self, app: &mut bevy::prelude::App) {
-        app.init_collection::<SceneryAssets>()
-            .add_systems(Startup, (spawn_floor, apply_gravity))
+        app.insert_resource(Gravity(Vec2::Y * -9810.))
+            .init_collection::<SceneryAssets>()
+            .add_systems(Startup, spawn_floor)
             .add_systems(
                 Update,
                 spawn_background.run_if(on_message::<AssetEvent<Image>>),
@@ -71,13 +72,8 @@ fn spawn_floor(mut commands: Commands) {
         },
         Transform::from_xyz(0., -HALF_WINDOW_HEIGHT + FLOOR_HEIGHT / 2., 0.1),
         Visibility::Hidden,
-        // Collider::cuboid(WINDOW_WIDTH / 2., FLOOR_HEIGHT / 2.),
-        Collider::halfspace(Vec2::Y).unwrap(),
+        // Collider::rectangle(WINDOW_WIDTH, FLOOR_HEIGHT),
+        RigidBody::Static,
+        Collider::half_space(Vec2::Y),
     ));
-}
-
-fn apply_gravity(mut rapier_configs: Query<&mut RapierConfiguration>) {
-    for mut rapier_config in &mut rapier_configs {
-        rapier_config.gravity = Vec2::Y * -9810.;
-    }
 }

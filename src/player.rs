@@ -1,18 +1,19 @@
 use crate::warrior::{Speed, WarriorPositionState, WarriorPositionStateTransition};
+use avian2d::{math::*, prelude::*};
 use bevy::prelude::*;
-use bevy_rapier2d::prelude::*;
 
 /// Downward acceleration used by the character controller, in world units/s².
 pub const GRAVITY: f32 = 9810.0;
+
+/// Maximum angle from straight up for a surface to count as ground.
+const GROUND_MAX_ANGLE: f32 = std::f32::consts::FRAC_PI_6;
 
 pub struct PlayerPlugin;
 
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
-        app.register_type::<CharacterController>().add_systems(
-            Update,
-            (apply_character_output, player_controls).chain(),
-        );
+        app.register_type::<CharacterController>()
+            .add_systems(Update, player_controls);
     }
 }
 
@@ -20,9 +21,8 @@ impl Plugin for PlayerPlugin {
 #[reflect(Component)]
 pub struct Player;
 
-/// State driven by the character controller. Rapier's
-/// `KinematicCharacterController` consumes `velocity` through
-/// `KinematicCharacterController::translation` every frame.
+/// State driven by the character controller. Avian's `MoveAndSlide` consumes
+/// `velocity` every frame and returns the resulting position and velocity.
 #[derive(Debug, Component, Reflect, Default)]
 #[reflect(Component)]
 pub struct CharacterController {
@@ -30,34 +30,32 @@ pub struct CharacterController {
     pub grounded: bool,
 }
 
-/// Reads the result of the previous physics step.
-fn apply_character_output(
-    mut players: Query<
-        (&mut CharacterController, Option<&KinematicCharacterControllerOutput>),
-        With<Player>,
-    >,
-) {
-    for (mut controller, output) in &mut players {
-        controller.grounded = output.map(|output| output.grounded).unwrap_or(false);
-    }
-}
-
 fn player_controls(
     mut player: Query<
         (
+            Entity,
             &Speed,
             &mut CharacterController,
             &mut WarriorPositionState,
             &mut WarriorPositionStateTransition,
-            &mut KinematicCharacterController,
+            &mut Transform,
+            &Collider,
         ),
         With<Player>,
     >,
     keyboard: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
+    move_and_slide: MoveAndSlide,
 ) {
-    let Ok((speeds, mut controller, mut position_state, mut position_transition, mut kcc)) =
-        player.single_mut()
+    let Ok((
+        entity,
+        speeds,
+        mut controller,
+        mut position_state,
+        mut position_transition,
+        mut transform,
+        collider,
+    )) = player.single_mut()
     else {
         return;
     };
@@ -87,6 +85,33 @@ fn player_controls(
         controller.velocity.y -= GRAVITY * dt;
     }
 
+    let mut grounded = false;
+
+    let output = move_and_slide.move_and_slide(
+        collider,
+        transform.translation.xy().real(),
+        Rotation::from(transform.rotation),
+        controller.velocity,
+        time.delta(),
+        &MoveAndSlideConfig::default(),
+        &SpatialQueryFilter::from_excluded_entities([entity]),
+        |hit| {
+            let angle = Vec2::Y.angle_to(**hit.normal).abs();
+            if angle <= GROUND_MAX_ANGLE {
+                grounded = true;
+            }
+            MoveAndSlideHitResponse::Accept
+        },
+    );
+
+    transform.translation = output.position.f32().extend(transform.translation.z);
+
+    controller.velocity = output.projected_velocity;
+    controller.grounded = grounded;
+    if controller.grounded && controller.velocity.y < 0. {
+        controller.velocity.y = -1.;
+    }
+
     let next_state = if !controller.grounded {
         WarriorPositionState::Jumping
     } else if crouch {
@@ -98,8 +123,6 @@ fn player_controls(
     };
 
     set_position_state(&mut position_state, &mut position_transition, next_state);
-
-    kcc.translation = Some(controller.velocity * dt);
 }
 
 fn set_position_state(

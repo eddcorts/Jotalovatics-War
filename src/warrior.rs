@@ -2,9 +2,9 @@ use crate::assets::{WarriorAssets, WARRIOR_IN_GAME_SPRITE_SIZE};
 use crate::player::{CharacterController, Player};
 use crate::scenery::FLOOR_HEIGHT;
 use crate::{HALF_WINDOW_HEIGHT, WINDOW_WIDTH};
+use avian2d::prelude::*;
 use bevy::ecs::system::EntityCommands;
 use bevy::prelude::*;
-use bevy_rapier2d::prelude::*;
 
 mod attack;
 mod hitbox;
@@ -83,10 +83,11 @@ pub fn spawn_warrior_bundle<'w, 's, 'a>(
             0.,
         ),
         // physics
-        RigidBody::KinematicPositionBased,
-        Collider::cuboid(hitbox.0, hitbox.1),
+        RigidBody::Kinematic,
+        Collider::rectangle(hitbox.0 * 2., hitbox.1 * 2.),
         LockedAxes::ROTATION_LOCKED,
-        KinematicCharacterController::default(),
+        CustomPositionIntegration,
+        CollidingEntities::default(),
         CharacterController::default(),
     ));
 

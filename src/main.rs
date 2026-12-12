@@ -1,6 +1,6 @@
+use avian2d::prelude::*;
 use bevy::{prelude::*, window::WindowResolution};
 use bevy_inspector_egui::quick::WorldInspectorPlugin;
-use bevy_rapier2d::prelude::*;
 
 mod assets;
 mod camera;
@@ -29,12 +29,9 @@ fn main() {
                 })
                 .set(ImagePlugin::default_nearest()),
             WorldInspectorPlugin::default(),
-            RapierPhysicsPlugin::<()>::pixels_per_meter(100.0),
+            PhysicsPlugins::default().with_length_unit(100.0),
             #[cfg(debug_assertions)]
-            RapierDebugRenderPlugin {
-                mode: DebugRenderMode::all(),
-                ..default()
-            },
+            PhysicsDebugPlugin::default(),
             camera::CameraPlugin,
             warrior::WarriorPlugin,
             player::PlayerPlugin,

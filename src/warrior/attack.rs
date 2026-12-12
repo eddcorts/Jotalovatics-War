@@ -1,5 +1,6 @@
-use bevy::{ecs::query::Has, prelude::*};
-use bevy_rapier2d::prelude::*;
+use avian2d::prelude::*;
+use bevy::ecs::query::Has;
+use bevy::prelude::*;
 
 use crate::player::Player;
 
@@ -20,6 +21,7 @@ pub enum AttackParty {
 #[derive(Message)]
 pub struct AttackHit {
     pub warrior_entity: Entity,
+    #[allow(dead_code)]
     pub attack_entity: Entity,
 }
 
@@ -37,12 +39,14 @@ pub fn tmp_spawn_fixed_attack(mut commands: Commands) {
         Attack,
         AttackParty::Enemy,
         Transform::from_xyz(0., -200., 0.),
-        Collider::cuboid(5., 5.),
+        RigidBody::Static,
+        Collider::rectangle(10., 10.),
+        Sensor,
     ));
 }
 
 pub fn attack_collides_player(
-    warriors: Query<(Entity, &KinematicCharacterControllerOutput, Has<Player>), With<Warrior>>,
+    warriors: Query<(Entity, &CollidingEntities, Has<Player>), With<Warrior>>,
     attacks: Query<(Entity, &AttackParty), With<Attack>>,
     // query: Query<&Name>,
     mut collision_events: MessageWriter<AttackHit>,
@@ -59,8 +63,8 @@ pub fn attack_collides_player(
         .push(entity);
     }
 
-    for (warrior_entity, warrior_kinematic_output, is_ally_warrior) in &warriors {
-        for collision in &warrior_kinematic_output.collisions {
+    for (warrior_entity, warrior_colliding_entities, is_ally_warrior) in &warriors {
+        for collision in warrior_colliding_entities.iter() {
             // query.get(collision.entity).and_then(|x| {
             //     dbg!(x);
             //     Ok(x)
@@ -70,11 +74,11 @@ pub fn attack_collides_player(
             } else {
                 &ally_attacks
             })
-            .contains(&collision.entity)
+            .contains(collision)
             {
                 collision_events.write(AttackHit {
                     warrior_entity,
-                    attack_entity: collision.entity,
+                    attack_entity: *collision,
                 });
             }
         }

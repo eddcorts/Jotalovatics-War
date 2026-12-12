@@ -1,5 +1,5 @@
+use avian2d::prelude::*;
 use bevy::prelude::*;
-use bevy_rapier2d::prelude::*;
 
 use crate::assets::WARRIOR_IN_GAME_SPRITE_SIZE;
 
@@ -80,7 +80,7 @@ pub fn update_warriors_hitbox(
         let position_state = &warrior_hitbox_update.position_state;
 
         let half_extents = position_state.get_position_hitbox();
-        *warrior_collider = Collider::cuboid(half_extents.0, half_extents.1);
+        *warrior_collider = Collider::rectangle(half_extents.0 * 2., half_extents.1 * 2.);
 
         if position_state == &WarriorPositionState::Crouching {
             transform.translation.y -= WarriorPositionState::Crouching.get_position_hitbox().1;
