@@ -1,13 +1,10 @@
 use crate::assets::{WarriorAssets, WARRIOR_IN_GAME_SPRITE_SIZE};
-use crate::player::Player;
+use crate::player::{CharacterController, Player};
 use crate::scenery::FLOOR_HEIGHT;
 use crate::{HALF_WINDOW_HEIGHT, WINDOW_WIDTH};
 use bevy::ecs::system::EntityCommands;
 use bevy::prelude::*;
 use bevy_rapier2d::prelude::*;
-use bevy_tnua::control_helpers::TnuaSimpleAirActionsCounter;
-use bevy_tnua::controller::TnuaControllerBundle;
-use bevy_tnua_rapier2d::TnuaRapier2dIOBundle;
 
 mod attack;
 mod hitbox;
@@ -72,82 +69,51 @@ pub fn spawn_warrior_bundle<'w, 's, 'a>(
         default_position_state,
         WarriorPositionStateTransition::default(),
         Speed {
-            walk: 180.,
-            jump: 450.,
+            walk: 250.,
+            jump_height: WARRIOR_IN_GAME_SPRITE_SIZE.y / 1.5,
         },
         DamagedState::None,
         FacingPosition::default(),
         SpriteAnimationTimer {
             timer: Timer::from_seconds(0.75, TimerMode::Repeating),
         },
-        RigidBody::Dynamic,
+        SpatialBundle::from_transform(Transform::from_xyz(
+            -WINDOW_WIDTH / 3.,
+            -HALF_WINDOW_HEIGHT + FLOOR_HEIGHT + WARRIOR_IN_GAME_SPRITE_SIZE.y / 2. + 40.,
+            0.,
+        )),
+        // physics
+        RigidBody::KinematicPositionBased,
         Collider::cuboid(hitbox.0, hitbox.1),
-        // KinematicCharacterController::default(),
-        // CollisionGroups::new(Group::NONE, Group::NONE),
-        // SolverGroups::new(Group::NONE, Group::NONE),
-        // ColliderFlags {
-        //     enabled: ColliderEnabled::Disabled,
-        //     ..default()
-        // },
-        SpriteSheetBundle {
-            sprite: TextureAtlasSprite {
-                index: 0,
-                custom_size: Some(WARRIOR_IN_GAME_SPRITE_SIZE),
-                ..default()
-            },
-            transform: Transform::from_xyz(
-                -WINDOW_WIDTH / 3.,
-                -HALF_WINDOW_HEIGHT + FLOOR_HEIGHT + WARRIOR_IN_GAME_SPRITE_SIZE.y / 2. + 40.,
-                0.,
-            ),
-            texture_atlas: warrior_assets.jotaile_sprites.clone(),
-            ..default()
-        },
-        TnuaControllerBundle::default(),
-        TnuaRapier2dIOBundle::default(),
-        TnuaSimpleAirActionsCounter::default(),
-        // TnuaRapier2dSensorShape(Collider::cuboid(hitbox.0, hitbox.1)),
+        LockedAxes::ROTATION_LOCKED,
+        KinematicCharacterController::default(),
+        CharacterController::default(),
     ));
 
-    // warrior_commands.with_children(|parent| {
-    //     parent.spawn((
-    //         Sprite,
-    //         SpriteSheetBundle {
-    //             sprite: TextureAtlasSprite {
-    //                 index: 0,
-    //                 custom_size: Some(WARRIOR_IN_GAME_SPRITE_SIZE),
-    //                 anchor: Anchor::BottomCenter,
-    //                 ..default()
-    //             },
-    //             transform: Transform::from_xyz(0., -WARRIOR_IN_GAME_SPRITE_SIZE.y / 2., 0.),
-    //             texture_atlas: warrior_assets.jotaile_sprites.clone(),
-    //             ..default()
-    //         },
-    //     ));
+    warrior_commands.with_children(|parent| {
+        parent.spawn((
+            WarriorSprite,
+            SpriteSheetBundle {
+                sprite: TextureAtlasSprite {
+                    index: 0,
+                    custom_size: Some(WARRIOR_IN_GAME_SPRITE_SIZE),
+                    ..default()
+                },
+                // transform: Transform::from_xyz(0., 0., 0.),
+                texture_atlas: warrior_assets.jotaile_sprites.clone(),
+                ..default()
+            },
+        ));
+    });
 
-    // parent.spawn((
-    //     Name::new("Hitbox"),
-    //     Hitbox,
-    //     Collider::cuboid(hitbox.0, hitbox.1),
-    //     Sensor,
-    //     TransformBundle::from_transform(Transform::from_xyz(-1., 0., 0.)),
-    //     CollisionGroups::new(Group::NONE, Group::NONE),
-    // ));
-
-    // let crouch_hitbox = WarriorPositionState::Crouching.get_position_hitbox();
-
-    // parent.spawn((
-    //     Name::new("CrouchHitbox"),
-    //     CrouchHitbox,
-    //     Collider::cuboid(crouch_hitbox.0, crouch_hitbox.1),
-    //     Sensor,
-    //     TransformBundle::from_transform(Transform::from_xyz(0., -crouch_hitbox.1, 0.)),
-    //     // CollisionGroups::new(Group::GROUP_2, Group::GROUP_1),
-    // ));
-    // });
+    //* empty sprite spawn because it forces the real sprite to be rendered for some reason
+    warrior_commands.with_children(|parent| {
+        // parent.spawn(SpriteBundle::default());
+        parent.spawn_empty();
+    });
 
     if player.is_some() {
-        warrior_commands.insert(Player);
+        warrior_commands.insert(player.unwrap());
     }
 
     warrior_commands.insert(Name::new(entity_name.unwrap_or("Warrior")));

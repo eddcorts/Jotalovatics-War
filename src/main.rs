@@ -1,9 +1,6 @@
 use bevy::{prelude::*, window::WindowResolution};
 use bevy_inspector_egui::quick::WorldInspectorPlugin;
-// use bevy_inspector_egui_rapier::InspectableRapierPlugin;
 use bevy_rapier2d::prelude::*;
-use bevy_tnua::prelude::*;
-use bevy_tnua_rapier2d::*;
 
 mod assets;
 mod camera;
@@ -33,9 +30,6 @@ fn main() {
                 .set(ImagePlugin::default_nearest()),
             WorldInspectorPlugin::default(),
             RapierPhysicsPlugin::<()>::pixels_per_meter(100.0),
-            TnuaControllerPlugin,
-            TnuaRapier2dPlugin,
-            // TnuaCrouchEnforcerPlugin,
             #[cfg(debug_assertions)]
             RapierDebugRenderPlugin {
                 mode: DebugRenderMode::all(),
@@ -47,6 +41,5 @@ fn main() {
             scenery::SceneryPlugin,
             assets::AssetsPlugin,
         ))
-        // .add_plugins(InspectableRapierPlugin)
         .run();
 }

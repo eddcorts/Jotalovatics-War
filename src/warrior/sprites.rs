@@ -6,7 +6,7 @@ use super::{DamagedState, UpdateWarriorHitbox, Warrior, WarriorPositionState};
 
 #[derive(Debug, Component, Reflect, Default)]
 #[reflect(Component)]
-pub struct Sprite;
+pub struct WarriorSprite;
 
 #[derive(Debug, Component, Reflect, Default)]
 #[reflect(Component)]

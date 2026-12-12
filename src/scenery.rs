@@ -83,5 +83,5 @@ fn spawn_floor(mut commands: Commands) {
 }
 
 fn apply_gravity(mut rapier_config: ResMut<RapierConfiguration>) {
-    rapier_config.gravity = Vec2::Y * -9.81;
+    rapier_config.gravity = Vec2::Y * -9810.;
 }

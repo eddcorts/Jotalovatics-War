@@ -24,11 +24,19 @@ pub struct AttackHit {
 }
 
 pub fn tmp_spawn_fixed_attack(mut commands: Commands) {
+    // commands.spawn((
+    //     Name::new("attack"),
+    //     Attack,
+    //     AttackParty::Enemy,
+    //     Transform::from_xyz(0., 0., 0.),
+    //     Collider::cuboid(5., 5.),
+    // ));
+
     commands.spawn((
         Name::new("attack"),
         Attack,
         AttackParty::Enemy,
-        Transform::from_xyz(0., 0., 0.),
+        Transform::from_xyz(0., -200., 0.),
         Collider::cuboid(5., 5.),
     ));
 }

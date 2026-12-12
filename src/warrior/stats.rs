@@ -13,5 +13,5 @@ pub enum WarriorKind {
 #[reflect(Component)]
 pub struct Speed {
     pub walk: f32,
-    pub jump: f32,
+    pub jump_height: f32,
 }
