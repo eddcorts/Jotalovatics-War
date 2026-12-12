@@ -6,14 +6,14 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-bevy = { version = "0.19", features = [
+bevy = { version = "0.20", features = [
     "dynamic_linking", # remove this feature when compiling to release
     "wav",
     "jpeg",
 ] }
-bevy-inspector-egui = "0.37.0"
-bevy_asset_loader = { version = "0.27.0", features = ["2d"] }
-bevy_rapier2d = { version = "0.36.0", features = [
+bevy-inspector-egui = "0.38.0"
+bevy_asset_loader = { version = "0.28.0", features = ["2d"] }
+bevy_rapier2d = { version = "0.37.0", features = [
     "debug-render-2d",
     "parallel",
 ] }
