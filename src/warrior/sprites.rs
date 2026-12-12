@@ -26,7 +26,7 @@ pub fn update_warriors_sprites(
         With<Warrior>,
     >,
     time: Res<Time>,
-    mut update_hitbox_event: EventWriter<UpdateWarriorHitbox>,
+    mut update_hitbox_event: MessageWriter<UpdateWarriorHitbox>,
 ) {
     for (
         //

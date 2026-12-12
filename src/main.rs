@@ -20,7 +20,7 @@ fn main() {
             DefaultPlugins
                 .set(WindowPlugin {
                     primary_window: Some(Window {
-                        resolution: WindowResolution::new(WINDOW_WIDTH, WINDOW_HEIGHT),
+                        resolution: WindowResolution::new(WINDOW_WIDTH as u32, WINDOW_HEIGHT as u32),
                         title: "Jotalovatics War".to_string(),
                         resizable: false,
                         ..default()

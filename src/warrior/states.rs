@@ -16,24 +16,24 @@ pub trait RegisterStateTimerSystems {
 
 impl RegisterStateTimerSystems for App {
     fn register_state_timer_systems(&mut self) -> &mut Self {
-        self.add_event::<StateTimerFinished<DamagedTimer>>()
+        self.add_message::<StateTimerFinished<DamagedTimer>>()
             .add_systems(Update, (tick_states_timers::<DamagedTimer>,))
     }
 }
 
 pub fn tick_states_timers<T: StateTimer>(
-    mut timer_finished_event: EventWriter<StateTimerFinished<T>>,
+    mut timer_finished_event: MessageWriter<StateTimerFinished<T>>,
     mut state_timers: Query<(Entity, &mut T)>,
     time: Res<Time>,
 ) {
     for (warrior_entity, mut timer) in &mut state_timers {
-        if timer.get_timer().tick(time.delta()).finished() {
+        if timer.get_timer().tick(time.delta()).is_finished() {
             timer_finished_event.write(StateTimerFinished::new(warrior_entity));
         }
     }
 }
 
-#[derive(Event)]
+#[derive(Message)]
 pub struct StateTimerFinished<T: StateTimer>(pub Entity, PhantomData<T>);
 
 impl<T: StateTimer> StateTimerFinished<T> {

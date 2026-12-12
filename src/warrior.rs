@@ -18,8 +18,8 @@ pub struct WarriorPlugin;
 
 impl Plugin for WarriorPlugin {
     fn build(&self, app: &mut App) {
-        app.add_event::<UpdateWarriorHitbox>()
-            .add_event::<AttackHit>()
+        app.add_message::<UpdateWarriorHitbox>()
+            .add_message::<AttackHit>()
             .register_type::<DamagedState>()
             .register_type::<WarriorPositionState>()
             .register_type::<WarriorPositionStateTransition>()
@@ -36,13 +36,13 @@ impl Plugin for WarriorPlugin {
                 (
                     update_warriors_sprites,
                     update_warriors_hitbox
-                        .run_if(on_event::<UpdateWarriorHitbox>)
+                        .run_if(on_message::<UpdateWarriorHitbox>)
                         .after(update_warriors_sprites),
                     attack_collides_player,
                     attack_hits
-                        .run_if(on_event::<AttackHit>)
+                        .run_if(on_message::<AttackHit>)
                         .after(attack_collides_player),
-                    damage_timer_finished.run_if(on_event::<StateTimerFinished<DamagedTimer>>),
+                    damage_timer_finished.run_if(on_message::<StateTimerFinished<DamagedTimer>>),
                 ),
             )
             .register_state_timer_systems();

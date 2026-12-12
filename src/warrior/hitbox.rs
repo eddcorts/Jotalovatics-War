@@ -16,7 +16,7 @@ pub struct Hitbox;
 #[reflect(Component)]
 pub struct CrouchHitbox;
 
-#[derive(Event)]
+#[derive(Message)]
 pub struct UpdateWarriorHitbox {
     pub warrior_entity: Entity,
     pub position_state: WarriorPositionState,
@@ -54,7 +54,7 @@ impl PositionStateHitbox for WarriorPositionState {
 }
 
 pub fn update_warriors_hitbox(
-    mut update_hitbox_events: EventReader<UpdateWarriorHitbox>,
+    mut update_hitbox_events: MessageReader<UpdateWarriorHitbox>,
     mut warrior_collider_components: Query<
         (
             &mut Collider,

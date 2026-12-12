@@ -17,7 +17,7 @@ pub enum AttackParty {
     Enemy,
 }
 
-#[derive(Event)]
+#[derive(Message)]
 pub struct AttackHit {
     pub warrior_entity: Entity,
     pub attack_entity: Entity,
@@ -45,7 +45,7 @@ pub fn attack_collides_player(
     warriors: Query<(Entity, &KinematicCharacterControllerOutput, Has<Player>), With<Warrior>>,
     attacks: Query<(Entity, &AttackParty), With<Attack>>,
     // query: Query<&Name>,
-    mut collision_events: EventWriter<AttackHit>,
+    mut collision_events: MessageWriter<AttackHit>,
 ) {
     let mut ally_attacks: Vec<Entity> = vec![];
     let mut enemy_attacks: Vec<Entity> = vec![];
@@ -84,7 +84,7 @@ pub fn attack_collides_player(
 pub fn attack_hits(
     mut commands: Commands,
     mut warrior_damaged_state: Query<&mut DamagedState>,
-    mut attack_hit_events: EventReader<AttackHit>,
+    mut attack_hit_events: MessageReader<AttackHit>,
 ) {
     for attack_hit in attack_hit_events.read() {
         // TODO: refactor to keep this logic to not happen for _every_ hit, but an aggregated one
@@ -102,7 +102,7 @@ pub fn attack_hits(
 }
 
 pub fn damage_timer_finished(
-    mut damage_timer_finished_events: EventReader<StateTimerFinished<DamagedTimer>>,
+    mut damage_timer_finished_events: MessageReader<StateTimerFinished<DamagedTimer>>,
     mut warrior_state_query: Query<&mut DamagedState>,
 ) {
     //! this dont cover cases like: if damaged in air, then will have to fall to recover character control

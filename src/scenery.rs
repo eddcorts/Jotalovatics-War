@@ -13,7 +13,7 @@ impl Plugin for SceneryPlugin {
             .add_systems(Startup, (spawn_floor, apply_gravity))
             .add_systems(
                 Update,
-                spawn_background.run_if(on_event::<AssetEvent<Image>>),
+                spawn_background.run_if(on_message::<AssetEvent<Image>>),
             );
     }
 }
@@ -29,7 +29,7 @@ pub struct SceneryAssets {
 pub struct Floor;
 
 fn spawn_background(
-    mut asset_events: EventReader<AssetEvent<Image>>,
+    mut asset_events: MessageReader<AssetEvent<Image>>,
     mut commands: Commands,
     scenery_assets: Res<SceneryAssets>,
     assets: Res<Assets<Image>>,
