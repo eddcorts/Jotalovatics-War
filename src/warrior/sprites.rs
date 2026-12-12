@@ -21,7 +21,7 @@ pub fn update_warriors_sprites(
             &mut SpriteAnimationTimer,
             Ref<WarriorPositionState>,
             &DamagedState,
-            &mut TextureAtlas,
+            &mut Sprite,
         ),
         With<Warrior>,
     >,
@@ -34,7 +34,7 @@ pub fn update_warriors_sprites(
         mut sprite_animation_timer,
         position_state,
         damaged_state,
-        mut sprite_atlas,
+        mut sprite,
     ) in &mut animated_sprites
     {
         let changed_position_state = position_state.is_changed();
@@ -50,7 +50,9 @@ pub fn update_warriors_sprites(
         sprite_animation_timer.timer.tick(time.delta());
 
         if changed_position_state || sprite_animation_timer.timer.just_finished() {
-            sprite_atlas.update_sprite_idx(&position_state, damaged_state);
+            if let Some(atlas) = sprite.texture_atlas.as_mut() {
+                atlas.update_sprite_idx(&position_state, damaged_state);
+            }
         }
     }
 }

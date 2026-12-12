@@ -59,7 +59,7 @@ fn player_controls(
     let (speeds, mut controller, mut position_state, mut position_transition, mut kcc) =
         player.single_mut();
 
-    let dt = time.delta_seconds();
+    let dt = time.delta_secs();
 
     let left = keyboard.pressed(KeyCode::KeyA);
     let right = keyboard.pressed(KeyCode::KeyD);

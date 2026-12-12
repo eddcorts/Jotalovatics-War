@@ -13,7 +13,7 @@ impl Plugin for SceneryPlugin {
             .add_systems(Startup, (spawn_floor, apply_gravity))
             .add_systems(
                 Update,
-                spawn_background.run_if(on_event::<AssetEvent<Image>>()),
+                spawn_background.run_if(on_event::<AssetEvent<Image>>),
             );
     }
 }
@@ -47,12 +47,9 @@ fn spawn_background(
 
                 commands.spawn((
                     Name::new("Background"),
-                    SpriteBundle {
-                        sprite: Sprite {
-                            custom_size: Some(scenery_size * scale_proportion),
-                            ..default()
-                        },
-                        texture: scenery_assets.cicest_sprite.clone(),
+                    Sprite {
+                        image: scenery_assets.cicest_sprite.clone(),
+                        custom_size: Some(scenery_size * scale_proportion),
                         // transform: Transform::from_scale(Vec3::new(1.65, 1.65, 1.)),
                         ..default()
                     },
@@ -68,20 +65,19 @@ fn spawn_floor(mut commands: Commands) {
     commands.spawn((
         Name::new("Floor"),
         Floor,
-        SpriteBundle {
-            sprite: Sprite {
-                custom_size: Some(Vec2::new(WINDOW_WIDTH, FLOOR_HEIGHT)),
-                ..default()
-            },
-            transform: Transform::from_xyz(0., -HALF_WINDOW_HEIGHT + FLOOR_HEIGHT / 2., 0.1),
-            visibility: Visibility::Hidden,
+        Sprite {
+            custom_size: Some(Vec2::new(WINDOW_WIDTH, FLOOR_HEIGHT)),
             ..default()
         },
+        Transform::from_xyz(0., -HALF_WINDOW_HEIGHT + FLOOR_HEIGHT / 2., 0.1),
+        Visibility::Hidden,
         // Collider::cuboid(WINDOW_WIDTH / 2., FLOOR_HEIGHT / 2.),
         Collider::halfspace(Vec2::Y).unwrap(),
     ));
 }
 
-fn apply_gravity(mut rapier_config: ResMut<RapierConfiguration>) {
-    rapier_config.gravity = Vec2::Y * -9810.;
+fn apply_gravity(mut rapier_configs: Query<&mut RapierConfiguration>) {
+    for mut rapier_config in &mut rapier_configs {
+        rapier_config.gravity = Vec2::Y * -9810.;
+    }
 }

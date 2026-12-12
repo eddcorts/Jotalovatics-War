@@ -36,13 +36,13 @@ impl Plugin for WarriorPlugin {
                 (
                     update_warriors_sprites,
                     update_warriors_hitbox
-                        .run_if(on_event::<UpdateWarriorHitbox>())
+                        .run_if(on_event::<UpdateWarriorHitbox>)
                         .after(update_warriors_sprites),
                     attack_collides_player,
                     attack_hits
-                        .run_if(on_event::<AttackHit>())
+                        .run_if(on_event::<AttackHit>)
                         .after(attack_collides_player),
-                    damage_timer_finished.run_if(on_event::<StateTimerFinished<DamagedTimer>>()),
+                    damage_timer_finished.run_if(on_event::<StateTimerFinished<DamagedTimer>>),
                 ),
             )
             .register_state_timer_systems();
@@ -77,11 +77,11 @@ pub fn spawn_warrior_bundle<'w, 's, 'a>(
         SpriteAnimationTimer {
             timer: Timer::from_seconds(0.75, TimerMode::Repeating),
         },
-        SpatialBundle::from_transform(Transform::from_xyz(
+        Transform::from_xyz(
             -WINDOW_WIDTH / 3.,
             -HALF_WINDOW_HEIGHT + FLOOR_HEIGHT + WARRIOR_IN_GAME_SPRITE_SIZE.y / 2. + 40.,
             0.,
-        )),
+        ),
         // physics
         RigidBody::KinematicPositionBased,
         Collider::cuboid(hitbox.0, hitbox.1),
@@ -93,18 +93,14 @@ pub fn spawn_warrior_bundle<'w, 's, 'a>(
     warrior_commands.with_children(|parent| {
         parent.spawn((
             WarriorSprite,
-            SpriteBundle {
-                sprite: Sprite {
-                    custom_size: Some(WARRIOR_IN_GAME_SPRITE_SIZE),
-                    ..default()
-                },
-                texture: warrior_assets.jotaile_sprites.clone(),
-                // transform: Transform::from_xyz(0., 0., 0.),
+            Sprite {
+                image: warrior_assets.jotaile_sprites.clone(),
+                texture_atlas: Some(TextureAtlas {
+                    layout: warrior_assets.jotaile_layout.clone(),
+                    index: 0,
+                }),
+                custom_size: Some(WARRIOR_IN_GAME_SPRITE_SIZE),
                 ..default()
-            },
-            TextureAtlas {
-                layout: warrior_assets.jotaile_layout.clone(),
-                index: 0,
             },
         ));
     });
