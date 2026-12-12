@@ -41,7 +41,7 @@ pub fn update_warriors_sprites(
 
         if changed_position_state {
             sprite_animation_timer.timer.reset();
-            update_hitbox_event.send(UpdateWarriorHitbox {
+            update_hitbox_event.write(UpdateWarriorHitbox {
                 warrior_entity: entity,
                 position_state: position_state.clone(),
             });

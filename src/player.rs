@@ -56,8 +56,11 @@ fn player_controls(
     keyboard: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
 ) {
-    let (speeds, mut controller, mut position_state, mut position_transition, mut kcc) =
-        player.single_mut();
+    let Ok((speeds, mut controller, mut position_state, mut position_transition, mut kcc)) =
+        player.single_mut()
+    else {
+        return;
+    };
 
     let dt = time.delta_secs();
 

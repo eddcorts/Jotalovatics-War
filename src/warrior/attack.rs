@@ -72,7 +72,7 @@ pub fn attack_collides_player(
             })
             .contains(&collision.entity)
             {
-                collision_events.send(AttackHit {
+                collision_events.write(AttackHit {
                     warrior_entity,
                     attack_entity: collision.entity,
                 });

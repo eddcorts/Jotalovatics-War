@@ -1,11 +1,12 @@
 use std::marker::PhantomData;
 
+use bevy::ecs::component::Mutable;
 use bevy::prelude::*;
 
 /// For timers only with Once timer mode
 ///
 /// TODO: transform into derive macro
-pub trait StateTimer: Component {
+pub trait StateTimer: Component<Mutability = Mutable> {
     fn get_timer(&mut self) -> &mut Timer;
 }
 
@@ -27,7 +28,7 @@ pub fn tick_states_timers<T: StateTimer>(
 ) {
     for (warrior_entity, mut timer) in &mut state_timers {
         if timer.get_timer().tick(time.delta()).finished() {
-            timer_finished_event.send(StateTimerFinished::new(warrior_entity));
+            timer_finished_event.write(StateTimerFinished::new(warrior_entity));
         }
     }
 }
