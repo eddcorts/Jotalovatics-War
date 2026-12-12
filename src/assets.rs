@@ -24,7 +24,7 @@ impl Plugin for AssetsPlugin {
 
 #[derive(Debug, AssetCollection, Resource)]
 pub struct WarriorAssets {
-    #[asset(texture_atlas(
+    #[asset(texture_atlas_layout(
         tile_size_x = 250.,
         tile_size_y = 450.,
         columns = 6,
@@ -34,8 +34,9 @@ pub struct WarriorAssets {
         // offset_x = 0.,
         // offset_y = 0.
     ))]
+    pub jotaile_layout: Handle<TextureAtlasLayout>,
     #[asset(path = "jotaile/jotaile_atlas.png")]
-    pub jotaile_sprites: Handle<TextureAtlas>,
+    pub jotaile_sprites: Handle<Image>,
 }
 
 pub trait IncrementSpriteIndex {
@@ -46,7 +47,7 @@ pub trait IncrementSpriteIndex {
     );
 }
 
-impl IncrementSpriteIndex for TextureAtlasSprite {
+impl IncrementSpriteIndex for TextureAtlas {
     fn update_sprite_idx(
         &mut self,
         warrior_position_state: &WarriorPositionState,

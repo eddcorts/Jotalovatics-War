@@ -34,7 +34,7 @@ pub struct CharacterController {
 fn apply_character_output(
     mut players: Query<
         (&mut CharacterController, Option<&KinematicCharacterControllerOutput>),
-        &Player,
+        With<Player>,
     >,
 ) {
     for (mut controller, output) in &mut players {
@@ -51,9 +51,9 @@ fn player_controls(
             &mut WarriorPositionStateTransition,
             &mut KinematicCharacterController,
         ),
-        &Player,
+        With<Player>,
     >,
-    keyboard: Res<Input<KeyCode>>,
+    keyboard: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
 ) {
     let (speeds, mut controller, mut position_state, mut position_transition, mut kcc) =
@@ -61,10 +61,10 @@ fn player_controls(
 
     let dt = time.delta_seconds();
 
-    let left = keyboard.pressed(KeyCode::A);
-    let right = keyboard.pressed(KeyCode::D);
-    let jump = keyboard.pressed(KeyCode::W);
-    let crouch = keyboard.pressed(KeyCode::S);
+    let left = keyboard.pressed(KeyCode::KeyA);
+    let right = keyboard.pressed(KeyCode::KeyD);
+    let jump = keyboard.pressed(KeyCode::KeyW);
+    let crouch = keyboard.pressed(KeyCode::KeyS);
 
     let direction = (right as i8 - left as i8) as f32;
     controller.velocity.x = direction * speeds.walk;

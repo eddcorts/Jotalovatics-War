@@ -19,12 +19,11 @@ pub fn update_warriors_sprites(
         (
             Entity,
             &mut SpriteAnimationTimer,
-            &WarriorPositionState,
+            Ref<WarriorPositionState>,
             &DamagedState,
-            &mut TextureAtlasSprite,
-            Changed<WarriorPositionState>,
+            &mut TextureAtlas,
         ),
-        &Warrior,
+        With<Warrior>,
     >,
     time: Res<Time>,
     mut update_hitbox_event: EventWriter<UpdateWarriorHitbox>,
@@ -36,9 +35,10 @@ pub fn update_warriors_sprites(
         position_state,
         damaged_state,
         mut sprite_atlas,
-        changed_position_state,
     ) in &mut animated_sprites
     {
+        let changed_position_state = position_state.is_changed();
+
         if changed_position_state {
             sprite_animation_timer.timer.reset();
             update_hitbox_event.send(UpdateWarriorHitbox {
@@ -50,7 +50,7 @@ pub fn update_warriors_sprites(
         sprite_animation_timer.timer.tick(time.delta());
 
         if changed_position_state || sprite_animation_timer.timer.just_finished() {
-            sprite_atlas.update_sprite_idx(position_state, damaged_state);
+            sprite_atlas.update_sprite_idx(&position_state, damaged_state);
         }
     }
 }

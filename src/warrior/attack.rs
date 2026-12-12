@@ -42,8 +42,8 @@ pub fn tmp_spawn_fixed_attack(mut commands: Commands) {
 }
 
 pub fn attack_collides_player(
-    warriors: Query<(Entity, &KinematicCharacterControllerOutput, Has<Player>), &Warrior>,
-    attacks: Query<(Entity, &AttackParty), &Attack>,
+    warriors: Query<(Entity, &KinematicCharacterControllerOutput, Has<Player>), With<Warrior>>,
+    attacks: Query<(Entity, &AttackParty), With<Attack>>,
     // query: Query<&Name>,
     mut collision_events: EventWriter<AttackHit>,
 ) {

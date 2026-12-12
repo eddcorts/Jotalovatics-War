@@ -61,7 +61,7 @@ pub fn update_warriors_hitbox(
             &mut Transform,
             &WarriorPositionStateTransition,
         ),
-        &Warrior,
+        With<Warrior>,
     >,
 ) {
     // TODO: consider using collision groups and child entities for crouch hitbox
