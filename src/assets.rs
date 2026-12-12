@@ -25,8 +25,8 @@ impl Plugin for AssetsPlugin {
 #[derive(Debug, AssetCollection, Resource)]
 pub struct WarriorAssets {
     #[asset(texture_atlas_layout(
-        tile_size_x = 250.,
-        tile_size_y = 450.,
+        tile_size_x = 250,
+        tile_size_y = 450,
         columns = 6,
         rows = 2,
         // padding_x = 0.,

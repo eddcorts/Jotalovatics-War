@@ -93,18 +93,18 @@ pub fn spawn_warrior_bundle<'w, 's, 'a>(
     warrior_commands.with_children(|parent| {
         parent.spawn((
             WarriorSprite,
-            SpriteSheetBundle {
+            SpriteBundle {
                 sprite: Sprite {
                     custom_size: Some(WARRIOR_IN_GAME_SPRITE_SIZE),
                     ..default()
                 },
                 texture: warrior_assets.jotaile_sprites.clone(),
-                atlas: TextureAtlas {
-                    layout: warrior_assets.jotaile_layout.clone(),
-                    index: 0,
-                },
                 // transform: Transform::from_xyz(0., 0., 0.),
                 ..default()
+            },
+            TextureAtlas {
+                layout: warrior_assets.jotaile_layout.clone(),
+                index: 0,
             },
         ));
     });

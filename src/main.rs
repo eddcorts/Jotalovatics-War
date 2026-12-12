@@ -15,7 +15,7 @@ const HALF_WINDOW_HEIGHT: f32 = WINDOW_HEIGHT / 2.;
 
 fn main() {
     App::new()
-        .insert_resource(ClearColor(Color::rgb(0.3, 0.3, 0.5)))
+        .insert_resource(ClearColor(Color::srgb(0.3, 0.3, 0.5)))
         .add_plugins((
             DefaultPlugins
                 .set(WindowPlugin {
