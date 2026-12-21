@@ -55,7 +55,7 @@ impl IncrementSpriteIndex for TextureAtlas {
     ) {
         let column_offset = match damaged_state {
             DamagedState::None => 0,
-            _ => ATLAS_COLUMNS_AMOUNT,
+            _ => ATLAS_COLUMNS_AMOUNT, // apparently i decided to make the 2nd row only for the damage states
         };
 
         let sprites_idx = match warrior_position_state {
@@ -84,6 +84,6 @@ impl IncrementSpriteIndex for TextureAtlas {
             return;
         }
 
-        self.index = min_index + (current_atlas_idx + 1) % sprites_amount;
+        self.index = min_index + ((current_atlas_idx + 1) % sprites_amount);
     }
 }

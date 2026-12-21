@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-use crate::assets::IncrementSpriteIndex;
+use crate::{assets::IncrementSpriteIndex, logging::create_logger};
 
 use super::{DamagedState, UpdateWarriorHitbox, Warrior, WarriorPositionState};
 
@@ -14,15 +14,15 @@ pub struct SpriteAnimationTimer {
     pub timer: Timer,
 }
 
+create_logger!(log, "sprites_logs");
+
 pub fn update_warriors_sprites(
     mut animated_sprites: Query<
-        (
-            Entity,
-            &mut SpriteAnimationTimer,
-            Ref<WarriorPositionState>,
-            &DamagedState,
-            &mut Sprite,
-        ),
+        (&ChildOf, &mut SpriteAnimationTimer, &mut Sprite),
+        With<WarriorSprite>,
+    >,
+    query_parent_sprite_owner: Query<
+        (Entity, Ref<WarriorPositionState>, &DamagedState),
         With<Warrior>,
     >,
     time: Res<Time>,
@@ -30,13 +30,21 @@ pub fn update_warriors_sprites(
 ) {
     for (
         //
-        entity,
+        child_of,
         mut sprite_animation_timer,
-        position_state,
-        damaged_state,
         mut sprite,
     ) in &mut animated_sprites
     {
+        let Ok((
+            //
+            entity,
+            position_state,
+            damaged_state,
+        )) = query_parent_sprite_owner.get(child_of.parent())
+        else {
+            continue;
+        };
+
         let changed_position_state = position_state.is_changed();
 
         if changed_position_state {
@@ -51,7 +59,17 @@ pub fn update_warriors_sprites(
 
         if changed_position_state || sprite_animation_timer.timer.just_finished() {
             if let Some(atlas) = sprite.texture_atlas.as_mut() {
+                log!(
+                    info,
+                    "Updating sprite in {position_state:?} {damaged_state:?}"
+                );
+
                 atlas.update_sprite_idx(&position_state, damaged_state);
+            } else {
+                log!(
+                    info,
+                    "No mutable texture atlas was gotten to update the entity {entity} sprite"
+                )
             }
         }
     }

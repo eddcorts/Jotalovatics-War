@@ -1,9 +1,14 @@
 use avian2d::prelude::*;
-use bevy::{prelude::*, window::WindowResolution};
-use bevy_inspector_egui::quick::WorldInspectorPlugin;
+use bevy::{
+    prelude::*,
+    remote::{http::RemoteHttpPlugin, RemotePlugin},
+    window::WindowResolution,
+};
+use bevy_inspector_egui::{bevy_egui::EguiPlugin, quick::WorldInspectorPlugin};
 
 mod assets;
 mod camera;
+mod logging;
 mod player;
 mod scenery;
 mod warrior;
@@ -20,7 +25,10 @@ fn main() {
             DefaultPlugins
                 .set(WindowPlugin {
                     primary_window: Some(Window {
-                        resolution: WindowResolution::new(WINDOW_WIDTH as u32, WINDOW_HEIGHT as u32),
+                        resolution: WindowResolution::new(
+                            WINDOW_WIDTH as u32,
+                            WINDOW_HEIGHT as u32,
+                        ),
                         title: "Jotalovatics War".to_string(),
                         resizable: false,
                         ..default()
@@ -28,10 +36,15 @@ fn main() {
                     ..default()
                 })
                 .set(ImagePlugin::default_nearest()),
+            EguiPlugin::default(),
             WorldInspectorPlugin::default(),
             PhysicsPlugins::default().with_length_unit(100.0),
             #[cfg(debug_assertions)]
             PhysicsDebugPlugin::default(),
+            //
+            RemotePlugin::default(),
+            RemoteHttpPlugin::default(),
+            //
             camera::CameraPlugin,
             warrior::WarriorPlugin,
             player::PlayerPlugin,

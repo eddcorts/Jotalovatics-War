@@ -22,13 +22,13 @@ impl RegisterStateTimerSystems for App {
 }
 
 pub fn tick_states_timers<T: StateTimer>(
-    mut timer_finished_event: MessageWriter<StateTimerFinished<T>>,
+    mut timer_finished_msg: MessageWriter<StateTimerFinished<T>>,
     mut state_timers: Query<(Entity, &mut T)>,
     time: Res<Time>,
 ) {
     for (warrior_entity, mut timer) in &mut state_timers {
         if timer.get_timer().tick(time.delta()).is_finished() {
-            timer_finished_event.write(StateTimerFinished::new(warrior_entity));
+            timer_finished_msg.write(StateTimerFinished::new(warrior_entity));
         }
     }
 }

@@ -1,4 +1,5 @@
 use crate::assets::{WarriorAssets, WARRIOR_IN_GAME_SPRITE_SIZE};
+use crate::logging::create_logger;
 use crate::player::{CharacterController, Player};
 use crate::scenery::FLOOR_HEIGHT;
 use crate::{HALF_WINDOW_HEIGHT, WINDOW_WIDTH};
@@ -13,6 +14,8 @@ mod states;
 mod stats;
 
 pub use self::{attack::*, hitbox::*, sprites::*, states::*, stats::*};
+
+create_logger!(log, "warrior_logs");
 
 pub struct WarriorPlugin;
 
@@ -60,6 +63,12 @@ pub fn spawn_warrior_bundle<'w, 's, 'a>(
     warrior_assets: Res<WarriorAssets>,
     player: Option<Player>,
 ) -> EntityCommands<'a> {
+    let entity_name = entity_name.unwrap_or("Warrior");
+    log!(
+        info,
+        "Spawning warrior {entity_name} {selected_warrior:?} {player:?}"
+    );
+
     let default_position_state = WarriorPositionState::default();
     let hitbox = default_position_state.get_position_hitbox();
 
@@ -74,9 +83,6 @@ pub fn spawn_warrior_bundle<'w, 's, 'a>(
         },
         DamagedState::None,
         FacingPosition::default(),
-        SpriteAnimationTimer {
-            timer: Timer::from_seconds(0.75, TimerMode::Repeating),
-        },
         Transform::from_xyz(
             -WINDOW_WIDTH / 3.,
             -HALF_WINDOW_HEIGHT + FLOOR_HEIGHT + WARRIOR_IN_GAME_SPRITE_SIZE.y / 2. + 40.,
@@ -94,6 +100,7 @@ pub fn spawn_warrior_bundle<'w, 's, 'a>(
     warrior_commands.with_children(|parent| {
         parent.spawn((
             WarriorSprite,
+            Visibility::Inherited,
             Sprite {
                 image: warrior_assets.jotaile_sprites.clone(),
                 texture_atlas: Some(TextureAtlas {
@@ -102,6 +109,9 @@ pub fn spawn_warrior_bundle<'w, 's, 'a>(
                 }),
                 custom_size: Some(WARRIOR_IN_GAME_SPRITE_SIZE),
                 ..default()
+            },
+            SpriteAnimationTimer {
+                timer: Timer::from_seconds(0.75, TimerMode::Repeating),
             },
         ));
     });
@@ -112,11 +122,11 @@ pub fn spawn_warrior_bundle<'w, 's, 'a>(
         parent.spawn_empty();
     });
 
-    if player.is_some() {
-        warrior_commands.insert(player.unwrap());
+    if let Some(player_component) = player {
+        warrior_commands.insert(player_component);
     }
 
-    warrior_commands.insert(Name::new(entity_name.unwrap_or("Warrior")));
+    warrior_commands.insert(Name::new(entity_name));
 
     warrior_commands
 }
