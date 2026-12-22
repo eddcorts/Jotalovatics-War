@@ -26,7 +26,7 @@ opt-level = 1
 opt-level = 3
 
 [features]
-default = ["warrior_logs", "sprites_logs"]
+default = []
 warrior_logs = []
 sprites_logs = []
 

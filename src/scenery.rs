@@ -9,7 +9,8 @@ pub struct SceneryPlugin;
 
 impl Plugin for SceneryPlugin {
     fn build(&self, app: &mut bevy::prelude::App) {
-        app.insert_resource(Gravity(Vec2::Y * -9810.))
+        app
+            // .insert_resource(Gravity(Vec2::Y * -9810.))
             .init_collection::<SceneryAssets>()
             .add_systems(Startup, spawn_floor)
             .add_systems(
@@ -66,13 +67,8 @@ fn spawn_floor(mut commands: Commands) {
     commands.spawn((
         Name::new("Floor"),
         Floor,
-        Sprite {
-            custom_size: Some(Vec2::new(WINDOW_WIDTH, FLOOR_HEIGHT)),
-            ..default()
-        },
         Transform::from_xyz(0., -HALF_WINDOW_HEIGHT + FLOOR_HEIGHT / 2., 0.1),
         Visibility::Hidden,
-        // Collider::rectangle(WINDOW_WIDTH, FLOOR_HEIGHT),
         RigidBody::Static,
         Collider::half_space(Vec2::Y),
     ));

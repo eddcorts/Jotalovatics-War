@@ -1,6 +1,6 @@
 use crate::assets::{WarriorAssets, WARRIOR_IN_GAME_SPRITE_SIZE};
 use crate::logging::create_logger;
-use crate::player::{CharacterController, Player};
+use crate::player::{player_controls, CharacterController, Player};
 use crate::scenery::FLOOR_HEIGHT;
 use crate::{HALF_WINDOW_HEIGHT, WINDOW_WIDTH};
 use avian2d::prelude::*;
@@ -37,8 +37,8 @@ impl Plugin for WarriorPlugin {
             .add_systems(
                 Update,
                 (
-                    update_warriors_sprites,
-                    update_warriors_hitbox
+                    update_warriors_sprites.after(player_controls),
+                    update_warriors_hitbox_listener
                         .run_if(on_message::<UpdateWarriorHitbox>)
                         .after(update_warriors_sprites),
                     attack_collides_player,
@@ -95,6 +95,7 @@ pub fn spawn_warrior_bundle<'w, 's, 'a>(
         CustomPositionIntegration,
         CollidingEntities::default(),
         CharacterController::default(),
+        Visibility::Visible,
     ));
 
     warrior_commands.with_children(|parent| {

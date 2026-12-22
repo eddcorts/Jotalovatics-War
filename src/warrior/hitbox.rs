@@ -53,7 +53,7 @@ impl PositionStateHitbox for WarriorPositionState {
     }
 }
 
-pub fn update_warriors_hitbox(
+pub fn update_warriors_hitbox_listener(
     mut update_hitbox_events: MessageReader<UpdateWarriorHitbox>,
     mut warrior_collider_components: Query<
         (

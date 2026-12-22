@@ -4,9 +4,8 @@ use bevy::prelude::*;
 
 /// Downward acceleration used by the character controller, in world units/s².
 pub const GRAVITY: f32 = 9810.0;
-
-/// Maximum angle from straight up for a surface to count as ground.
-const GROUND_MAX_ANGLE: f32 = std::f32::consts::FRAC_PI_6;
+const GROUND_PROBE_DISTANCE: f32 = 4.0;
+const GROUND_NORMAL_MIN_Y: f32 = 0.2;
 
 pub struct PlayerPlugin;
 
@@ -30,7 +29,7 @@ pub struct CharacterController {
     pub grounded: bool,
 }
 
-fn player_controls(
+pub(super) fn player_controls(
     mut player: Query<
         (
             Entity,
@@ -85,7 +84,8 @@ fn player_controls(
         controller.velocity.y -= GRAVITY * dt;
     }
 
-    let mut grounded = false;
+    let move_config = MoveAndSlideConfig::default();
+    let filter = SpatialQueryFilter::from_excluded_entities([entity]);
 
     let output = move_and_slide.move_and_slide(
         collider,
@@ -93,21 +93,28 @@ fn player_controls(
         Rotation::from(transform.rotation),
         controller.velocity,
         time.delta(),
-        &MoveAndSlideConfig::default(),
-        &SpatialQueryFilter::from_excluded_entities([entity]),
-        |hit| {
-            let angle = Vec2::Y.angle_to(**hit.normal).abs();
-            if angle <= GROUND_MAX_ANGLE {
-                grounded = true;
-            }
-            MoveAndSlideHitResponse::Accept
-        },
+        &move_config,
+        &filter,
+        |_| MoveAndSlideHitResponse::Accept,
     );
 
     transform.translation = output.position.f32().extend(transform.translation.z);
-
     controller.velocity = output.projected_velocity;
-    controller.grounded = grounded;
+
+    // Probe downward separately to determine whether the character is grounded.
+    let ground_hit = move_and_slide.cast_move(
+        collider,
+        output.position,
+        Rotation::from(transform.rotation),
+        Vec2::NEG_Y * GROUND_PROBE_DISTANCE,
+        0.0,
+        &filter,
+    );
+
+    if let Some(hit) = ground_hit {
+        controller.grounded = hit.normal1.y > GROUND_NORMAL_MIN_Y
+    }
+
     if controller.grounded && controller.velocity.y < 0. {
         controller.velocity.y = -1.;
     }
@@ -126,12 +133,14 @@ fn player_controls(
 }
 
 fn set_position_state(
-    position_state: &mut WarriorPositionState,
-    position_transition: &mut WarriorPositionStateTransition,
+    position_state: &mut Mut<WarriorPositionState>,
+    position_transition: &mut Mut<WarriorPositionStateTransition>,
     next_state: WarriorPositionState,
 ) {
-    if *position_state != next_state {
-        position_transition.previous = position_state.clone();
-        *position_state = next_state;
+    let previous = (**position_state).clone();
+
+    // `set_if_neq` doesnt trigger bevy's changes detection when the value is the same
+    if position_state.set_if_neq(next_state) {
+        position_transition.previous = previous;
     }
 }
