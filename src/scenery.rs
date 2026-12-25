@@ -1,4 +1,4 @@
-use crate::{HALF_WINDOW_HEIGHT, WINDOW_HEIGHT, WINDOW_WIDTH};
+use crate::{HALF_WINDOW_HEIGHT, WINDOW_HEIGHT};
 use avian2d::prelude::*;
 use bevy::prelude::*;
 use bevy_asset_loader::asset_collection::AssetCollectionApp;

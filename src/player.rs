@@ -3,7 +3,7 @@ use avian2d::{math::*, prelude::*};
 use bevy::prelude::*;
 
 /// Downward acceleration used by the character controller, in world units/s².
-pub const GRAVITY: f32 = 9810.0;
+pub const GRAVITY: f32 = 2000.0;
 const GROUND_PROBE_DISTANCE: f32 = 4.0;
 const GROUND_NORMAL_MIN_Y: f32 = 0.2;
 
@@ -29,7 +29,7 @@ pub struct CharacterController {
     pub grounded: bool,
 }
 
-pub(super) fn player_controls(
+pub fn player_controls(
     mut player: Query<
         (
             Entity,
@@ -76,7 +76,6 @@ pub(super) fn player_controls(
     }
 
     if controller.grounded {
-        // Keep a small downward velocity so the controller stays attached to the floor.
         if controller.velocity.y <= 0. {
             controller.velocity.y = -1.;
         }
